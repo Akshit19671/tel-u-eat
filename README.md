@@ -2,6 +2,7 @@
 
 An interactive **5-screen mobile UX prototype** designed for campus food ordering at **Telkom University, Indonesia**, built to reduce peak-hour canteen queues through scheduled pickup slots and live order tracking.
 
+**Live Website:** [https://akshit19671.github.io/tel-u-eat/](https://akshit19671.github.io/tel-u-eat/)  
 **Portfolio:** [https://akshit19671.github.io/portfolio/](https://akshit19671.github.io/portfolio/)  
 **Repository:** [https://github.com/Akshit19671/tel-u-eat](https://github.com/Akshit19671/tel-u-eat)
 
