@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tel-U Eat — 5-Screen Interactive UX Prototype</title>
+    <style>
+      :root { --bg:#0b0908; --phone:#141210; --card:#1f1b18; --accent:#f59e0b; --text:#fafaf9; --muted:#a8a29e; }
+      * { box-sizing:border-box; margin:0; padding:0; }
+      body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:grid; place-items:center; padding:24px; }
+      .shell { display:grid; grid-template-columns:340px 320px; gap:36px; align-items:center; max-width:740px; }
+      .phone { width:340px; height:640px; border-radius:36px; background:var(--phone); border:2px solid rgba(245,158,11,0.35); padding:18px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 30px 70px rgba(0,0,0,0.75); }
+      .screen { flex:1; overflow-y:auto; display:none; flex-direction:column; gap:12px; }
+      .screen.active { display:flex; }
+      .card { background:var(--card); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:14px; }
+      .btn { width:100%; padding:11px; border-radius:12px; border:none; background:var(--accent); color:#141210; font-weight:700; cursor:pointer; }
+      .tabbar { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.1); }
+      .tab { background:transparent; border:none; color:var(--muted); font-size:0.7rem; padding:6px 2px; cursor:pointer; border-radius:8px; }
+      .tab.active { background:rgba(245,158,11,0.18); color:var(--accent); font-weight:700; }
+      .info h1 { font-size:1.8rem; margin-bottom:8px; }
+      .info p { color:var(--muted); margin-bottom:16px; line-height:1.55; }
+      .steps { display:flex; flex-direction:column; gap:8px; font-size:0.9rem; color:var(--muted); }
+      @media (max-width:740px) { .shell { grid-template-columns:1fr; justify-items:center; } }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="phone">
+        <div class="screen active" data-screen="1">
+          <p style="color:var(--accent);font-size:0.75rem;font-weight:700;">SCREEN 1 / 5 &bull; DISCOVER</p>
+          <h2>Tel-U Campus Canteens</h2>
+          <div class="card"><strong>TULT Canteen</strong><p style="color:var(--muted);font-size:0.85rem;">5 min walk &bull; Low queue</p></div>
+          <div class="card"><strong>GKU Food Court</strong><p style="color:var(--muted);font-size:0.85rem;">3 min walk &bull; Popular</p></div>
+          <button class="btn" onclick="go(2)">Browse Menu &rarr;</button>
+        </div>
+
+        <div class="screen" data-screen="2">
+          <p style="color:var(--accent);font-size:0.75rem;font-weight:700;">SCREEN 2 / 5 &bull; MENU</p>
+          <h2>TULT Canteen Menu</h2>
+          <div class="card"><strong>Nasi Goreng Kampus</strong><p style="color:var(--muted);font-size:0.85rem;">Rp 18.000</p><button class="btn" style="margin-top:8px;" onclick="addItem('Nasi Goreng Kampus', 18000)">+ Add to Cart</button></div>
+          <div class="card"><strong>Es Teh Manis</strong><p style="color:var(--muted);font-size:0.85rem;">Rp 5.000</p><button class="btn" style="margin-top:8px;" onclick="addItem('Es Teh Manis', 5000)">+ Add to Cart</button></div>
+        </div>
+
+        <div class="screen" data-screen="3">
+          <p style="color:var(--accent);font-size:0.75rem;font-weight:700;">SCREEN 3 / 5 &bull; CHECKOUT</p>
+          <h2>Cart &amp; Pickup Slot</h2>
+          <div id="cart-box" class="card">Your cart is empty.</div>
+          <div class="card"><strong>Pickup Window:</strong> 12:15 PM (Skip Queue)</div>
+          <button class="btn" onclick="go(4)">Place Order</button>
+        </div>
+
+        <div class="screen" data-screen="4">
+          <p style="color:var(--accent);font-size:0.75rem;font-weight:700;">SCREEN 4 / 5 &bull; LIVE STATUS</p>
+          <h2>Order #TU-408</h2>
+          <div class="card"><strong>Status:</strong> Preparing in kitchen</div>
+          <div class="card"><strong>Estimated Ready:</strong> 6 mins</div>
+          <button class="btn" onclick="go(5)">View Order History</button>
+        </div>
+
+        <div class="screen" data-screen="5">
+          <p style="color:var(--accent);font-size:0.75rem;font-weight:700;">SCREEN 5 / 5 &bull; PROFILE</p>
+          <h2>Student Profile</h2>
+          <div class="card"><strong>Akshit</strong><p style="color:var(--muted);font-size:0.85rem;">Exchange Scholar &bull; Telkom University</p></div>
+          <div class="card"><strong>Recent:</strong> Nasi Goreng Kampus (Completed)</div>
+        </div>
+
+        <nav class="tabbar">
+          <button class="tab active" onclick="go(1)">1.Home</button>
+          <button class="tab" onclick="go(2)">2.Menu</button>
+          <button class="tab" onclick="go(3)">3.Cart</button>
+          <button class="tab" onclick="go(4)">4.Track</button>
+          <button class="tab" onclick="go(5)">5.Me</button>
+        </nav>
+      </div>
+
+      <aside class="info">
+        <h1>Tel-U Eat</h1>
+        <p>5-screen interactive campus food-ordering UX prototype designed during my International Semester Exchange at Telkom University, Indonesia.</p>
+        <div class="steps">
+          <span>1. Canteen Discovery &amp; Queue Status</span>
+          <span>2. Menu Selection &amp; Quick Add</span>
+          <span>3. Cart &amp; Scheduled Pickup Slot</span>
+          <span>4. Live Kitchen Order Tracking</span>
+          <span>5. Student Profile &amp; Order History</span>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      const cart = [];
+      window.go = (num) => {
+        document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', Number(s.dataset.screen) === num));
+        document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i + 1 === num));
+      };
+      window.addItem = (name, price) => {
+        cart.push({ name, price });
+        const total = cart.reduce((a, b) => a + b.price, 0);
+        document.getElementById('cart-box').innerHTML = `${cart.map((c) => c.name).join(', ')}<br><strong>Total: Rp ${total.toLocaleString()}</strong>`;
+        go(3);
+      };
+    </script>
+  </body>
+</html>
