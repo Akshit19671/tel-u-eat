@@ -244,6 +244,8 @@ function renderCartDrawer() {
   };
   document.getElementById('checkout-btn').onclick = () => {
     const summary = state.cart.map((c) => `${c.qty}× ${c.name}`).join(', ');
+    const firstItem = MENU.find((m) => m.id === state.cart[0]?.id);
+    const canteenObj = CANTEENS.find((c) => c.id === firstItem?.canteen) || CANTEENS[1];
     const orderId = `TU-${Math.floor(400 + Math.random() * 599)}`;
     const pin = String(Math.floor(1000 + Math.random() * 8999));
     state.activeOrder = {
@@ -253,15 +255,16 @@ function renderCartDrawer() {
       items: summary,
       total,
       step: 1,
-      counter: 'Counter B2',
+      counter: canteenObj.id === 'gku' ? 'Counter G1' : canteenObj.id === 'syamsul' ? 'Counter S3' : 'Counter B2',
     };
     state.history.unshift({
       id: orderId,
       date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
       items: summary,
+      rawItems: state.cart.map((c) => ({ ...c })),
       total,
       status: 'Preparing',
-      canteen: 'TULT Canteen',
+      canteen: canteenObj.name,
     });
     state.cart = [];
     state.promo = '';
@@ -269,7 +272,7 @@ function renderCartDrawer() {
     renderCartBadge();
     document.getElementById('cart-backdrop').classList.remove('open');
     switchView('tracker');
-    toast(`Order ${orderId} confirmed! PIN: ${pin}`);
+    toast(`Order ${orderId} confirmed at ${canteenObj.name}! PIN: ${pin}`);
   };
 }
 
@@ -329,7 +332,8 @@ function renderTracker() {
 }
 
 function renderHistory() {
-  document.getElementById('history-container').innerHTML = state.history.map((h) => `
+  const el = document.getElementById('history-container');
+  el.innerHTML = state.history.map((h, idx) => `
     <div class="hist-card">
       <div>
         <strong>#${h.id} &bull; ${h.canteen}</strong>
@@ -338,9 +342,27 @@ function renderHistory() {
       <div style="display:flex;align-items:center;gap:12px;">
         <span class="queue-pill ${h.status === 'Completed' ? 'q-low' : 'q-mid'}">${h.status}</span>
         <strong>${rp(h.total)}</strong>
+        <button class="btn-outline" data-reorder="${idx}" style="padding:5px 10px;font-size:0.78rem;">Reorder</button>
       </div>
     </div>
   `).join('');
+
+  el.querySelectorAll('[data-reorder]').forEach((btn) => {
+    btn.onclick = () => {
+      const h = state.history[+btn.dataset.reorder];
+      if (h?.rawItems?.length) {
+        state.cart = h.rawItems.map((c) => ({ ...c, cid: `c-${Date.now()}-${Math.random()}` }));
+      } else {
+        const m = MENU[0];
+        state.cart = [{ cid: `c-${Date.now()}`, id: m.id, name: m.name, size: 'Regular', spice: 'Mild', addons: [], unitPrice: m.price, qty: 1 }];
+      }
+      save();
+      renderCartBadge();
+      renderCartDrawer();
+      document.getElementById('cart-backdrop').classList.add('open');
+      toast('Items restored to cart!');
+    };
+  });
 }
 
 // Wire global listeners
